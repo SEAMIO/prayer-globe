@@ -12,7 +12,8 @@ async function start(page: Page) {
 test('the sunset tour shows calculated local times, pans, advances, pauses and restores the globe', async ({
   page,
 }) => {
-  test.setTimeout(55000)
+  // The tour advances at most 100 ms per frame, so software rendering runs it slower than real time.
+  test.setTimeout(150000)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await start(page)
   await expect(city(page)).toHaveText('Dubai')
@@ -20,7 +21,7 @@ test('the sunset tour shows calculated local times, pans, advances, pauses and r
   await expect(page.locator('.film-local')).toContainText('Maghrib')
   await expect(page.locator('time')).toHaveText('17:39')
   const next = await page.locator('.film-next strong').innerText()
-  await expect(city(page)).toHaveText(next, { timeout: 25000 })
+  await expect(city(page)).toHaveText(next, { timeout: 90000 })
   await button(page, 'Pause tour').click()
   const bar = page.locator('.film-line div')
   const paused = await bar.getAttribute('style')
