@@ -1,0 +1,190 @@
+.track {
+  position: relative;
+  flex: 1;
+  grid-column: 1 / -1;
+  align-self: center;
+  min-width: 0;
+  margin-inline: 18px;
+  height: 44px;
+  container: timeline / inline-size;
+  user-select: none;
+  touch-action: none;
+  cursor: ew-resize;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Extend the touch target to cover both centered endpoint labels. */
+.track::before {
+  content: '';
+  position: absolute;
+  inset: 0 -18px;
+  touch-action: none;
+}
+
+.time-ruler {
+  --rail-y: 22px;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.time-mark {
+  position: absolute;
+  top: var(--rail-y);
+  display: flex;
+  justify-content: center;
+  width: 0;
+  color: #aabacf;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.time-mark::before {
+  content: '';
+  position: absolute;
+  bottom: 100%;
+  width: 1px;
+  height: 5px;
+  background: #42516a;
+}
+
+.time-mark.half::before {
+  height: 8px;
+  background: #53647e;
+}
+
+.time-mark.hour::before {
+  height: 12px;
+  background: #75879e;
+}
+
+.time-mark.major::before {
+  height: 19px;
+  background: #aabacf;
+}
+
+.time-mark span {
+  position: absolute;
+  top: 10px;
+}
+
+.time-rail {
+  position: absolute;
+  top: calc(var(--rail-y) - 1px);
+  width: 100%;
+  height: 2px;
+  background: #45556c;
+}
+
+.time-progress {
+  position: relative;
+  height: 100%;
+  background: var(--gold);
+}
+
+/* Both the hairline and thumb are centered on the end of the elapsed bar. */
+.time-progress::before,
+.time-progress::after {
+  content: '';
+  position: absolute;
+  left: 100%;
+  transform: translateX(-50%);
+  background: var(--gold);
+}
+
+.time-progress::before {
+  width: 2px;
+  bottom: 0;
+  height: calc(var(--rail-y) + 1px);
+  border-radius: 2px;
+}
+
+.time-progress::after {
+  width: 11px;
+  height: 11px;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid #fff0cf;
+  box-shadow: 0 0 0 2px #111929;
+}
+
+.time-guide {
+  position: absolute;
+  height: var(--rail-y);
+  width: 1px;
+  transform: translateX(-50%);
+  background: #e0e9f686;
+}
+
+.time-preview {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  width: 82px;
+  transform: translateX(-50%);
+  padding: 5px 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #152136;
+  color: var(--ink);
+  text-align: center;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.track input {
+  position: absolute;
+  inset: 0;
+  appearance: none;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  pointer-events: none;
+}
+
+.track:has(input:focus-visible)::before {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+@container timeline (width < 480px) {
+  .time-ruler {
+    --rail-y: 19px;
+  }
+  .time-mark {
+    font-size: 10px;
+  }
+  .time-mark.major::before {
+    height: 16px;
+  }
+  .time-mark.major:nth-child(24n + 13)::before {
+    height: 12px;
+    background: #75879e;
+  }
+  .time-mark.major:nth-child(24n + 13) span {
+    display: none;
+  }
+}
+
+@container timeline (width < 315px) {
+  .time-mark.quarter {
+    display: none;
+  }
+}
+
+@container timeline (width < 200px) {
+  .time-mark.major:nth-child(48n + 25)::before {
+    height: 12px;
+    background: #75879e;
+  }
+  .time-mark.half,
+  .time-mark.major:nth-child(48n + 25) span {
+    display: none;
+  }
+}

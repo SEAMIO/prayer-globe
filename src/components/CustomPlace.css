@@ -1,0 +1,57 @@
+.custom-place {
+  margin-top: 15px;
+  font-size: 14px;
+}
+.custom-place label {
+  display: block;
+  font-weight: 520;
+  margin-bottom: 5px;
+}
+.custom-place > label {
+  margin-top: 14px;
+}
+.custom-place p,
+.custom-place label span {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--hint);
+  font-weight: 400;
+}
+.custom-place p {
+  margin-top: 6px;
+}
+.custom-place [role='alert'] {
+  color: #ffb69e;
+}
+.custom-place :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 400;
+  background-color: #0a1220;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 0 10px;
+  height: 44px;
+}
+.custom-place label :is(input, select) {
+  margin-top: 5px;
+}
+.pin-degree {
+  position: relative;
+}
+.pin-degree input {
+  padding-right: 41px;
+  font-variant-numeric: tabular-nums;
+}
+.pin-degree button {
+  position: absolute;
+  inset: 0 0 0 auto;
+  color: var(--gold);
+  width: 39px;
+  border-radius: 0 11px 11px 0;
+  background: #f4d49e0d;
+}
+.pin-degree button:hover {
+  background: #f4d49e21;
+}
