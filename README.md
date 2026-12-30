@@ -2,6 +2,8 @@
 
 Follow the call to prayer as it moves around Earth. Five moving waves of light show where Fajr, Dhuhr, Asr, Maghrib and Isha begin. Their leading edges follow the clock. Ripples roll west and glints travel along each wave, lighting up nearby places in sequence.
 
+**[Open Prayer Globe](https://globe.seamio.dev)**
+
 ![Prayer Globe showing the five prayer paths across Africa, Europe and Asia](public/preview.jpg)
 
 ## Explore the globe
