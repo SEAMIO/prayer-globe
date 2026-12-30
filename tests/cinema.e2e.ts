@@ -12,7 +12,7 @@ async function start(page: Page) {
 test('the sunset tour shows calculated local times, pans, advances, pauses and restores the globe', async ({
   page,
 }) => {
-  // The tour advances at most 100 ms per frame, so software rendering runs it slower than real time.
+  // Allow extra time for software rendering on CI.
   test.setTimeout(150000)
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await start(page)
@@ -69,4 +69,17 @@ test('mobile tour supports prayer changes, shortcuts and a return to the selecte
   await expect(slider).toHaveValue('0')
   await expect(button(page, 'Fajr')).toHaveAttribute('aria-pressed', 'true')
   await expect(button(page, 'Auto-rotate')).toBeDisabled()
+})
+
+test('the tour keeps its pace when the renderer drops frames', async ({ page }) => {
+  // Each fast-forward delivers a single delayed animation frame.
+  await page.clock.install({ time: new Date('2026-12-29T13:14:00Z') })
+  await page.clock.pauseAt(new Date('2026-12-29T13:14:30Z'))
+  await start(page)
+  const bar = page.locator('.film-line div')
+  await page.clock.fastForward(100)
+  await expect(bar).toHaveAttribute('style', 'transform: scaleX(0);')
+  const next = await page.locator('.film-next strong').innerText()
+  for (let frame = 0; frame < 18; frame++) await page.clock.fastForward(500)
+  await expect(city(page)).toHaveText(next)
 })

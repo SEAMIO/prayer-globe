@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { gunzipSync } from 'node:zlib'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { cities } from './cities'
+import { area, cities, cityName, searchCities } from './cities'
 import { countryCount, loadWorld, worldCount } from './world'
 
 afterEach(() => vi.unstubAllGlobals())
@@ -63,6 +63,15 @@ describe('on-demand world atlas', () => {
           Math.abs(c.lng) <= 180,
       ),
     ).toBe(true)
+    expect(cities.filter((c) => /[a-zA-Z]/.test(area(c, true)))).toEqual([])
+    expect(all.filter((c) => c.code === 'AE').every((c) => /[ا-ي]/.test(cityName(c, true)))).toBe(true)
+    expect(cityName(byId.get('8541977')!, true)).toBe('مركز دبي المالي العالمي')
+    const additional = byId.get('4298960')!
+    expect(cityName(additional, true)).toBe('لندن')
+    expect(area(additional, true)).toContain('الولايات المتحدة')
+    expect(searchCities('لندن الولايات المتحدة', all)).toContain(additional)
+    expect(cityName(byId.get('2520870')!, true)).toBe('Bollullos de la Mitación')
+    expect(area(byId.get('292223')!, true)).toContain('الإمارات')
     expect(byId.get('4250542')).toMatchObject({ name: 'Springfield', region: 'Illinois', code: 'US' })
     expect(byId.get('4409896')).toMatchObject({ name: 'Springfield', region: 'Missouri', code: 'US' })
     expect(byId.get('2520870')?.name).toBe('Bollullos de la Mitación')

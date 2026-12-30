@@ -1,0 +1,98 @@
+import { expect, test, type Page } from '@playwright/test'
+import { verifyControls } from './controls'
+
+const open = async (page: Page) => {
+  await page.clock.setFixedTime(new Date('2026-12-29T13:15:00Z'))
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await expect(page.locator('html')).toHaveAttribute('lang', 'ar')
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+  await expect(page.locator('.feed-heading p')).toContainText('في آخر 5 دقائق', { timeout: 20000 })
+  await page.evaluate(() => document.fonts.ready.then(() => undefined))
+}
+
+test('Arabic is the default and changing the language preserves times and city selections', async ({
+  page,
+}) => {
+  await open(page)
+  await expect(page.locator('h1')).toHaveText('الأذان الآن')
+  await expect(page.locator('.legend button')).toHaveText(['الفجر', 'الظهر', 'العصر', 'المغرب', 'العشاء'])
+  const aside = await page.locator('aside').boundingBox()
+  const globe = await page.locator('.earth-host').boundingBox()
+  expect(aside!.x).toBeGreaterThan(globe!.x + globe!.width / 2)
+  await page.locator('.compare-button').click()
+  for (const city of ['دبي', 'لندن']) {
+    const field = page.getByRole('combobox', { name: 'المدينة أو الدولة' })
+    await field.fill(city)
+    await field.press('Enter')
+  }
+  const cities = page.locator('.city-column strong')
+  await expect(cities).toHaveText(['دبي', 'لندن'])
+  await expect(page.locator('.metrics')).toContainText('5,486 كم')
+  const left = await cities.nth(1).boundingBox()
+  const right = await cities.first().boundingBox()
+  expect(right!.x).toBeGreaterThan(left!.x)
+  const maghrib = page.locator('tbody tr').nth(4)
+  await expect(maghrib.locator('th')).toHaveText('المغرب')
+  await expect(maghrib.locator('td').first()).toHaveText('17:39')
+  await page.getByRole('button', { name: 'تبديل المدينتين' }).click()
+  await expect(cities).toHaveText(['لندن', 'دبي'])
+  await page.getByRole('button', { name: 'English' }).click()
+  await expect(page.locator('html')).toHaveAttribute('dir', 'ltr')
+  await expect(cities).toHaveText(['London', 'Dubai'])
+  await expect(maghrib.locator('td').last()).toHaveText('17:39')
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+  await page.getByRole('button', { name: 'العربية' }).click()
+  await page.reload()
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl')
+})
+
+test('Arabic layout keeps the solar clock and tour controls aligned on rotation', async ({ page }) => {
+  await open(page)
+  await verifyControls(
+    page,
+    'header button, .see-all, .map-tools button, .legend button, footer :is(button, .track, select)',
+  )
+  await page.setViewportSize({ width: 390, height: 844 })
+  const box = await page.locator('.track').boundingBox()
+  await page.mouse.click(box!.x + box!.width * 0.25, box!.y + 18)
+  const slider = page.getByRole('slider', { name: 'الوقت بالتوقيت العالمي المنسق' })
+  await expect(slider).toHaveValue('360')
+  await slider.press('ArrowRight')
+  await expect(slider).toHaveValue('361')
+  await page.locator('.live').click()
+  await page.getByRole('button', { name: 'جولة سينمائية' }).click()
+  await expect(page.locator('.film-country')).toContainText('الإمارات')
+  await expect(page.locator('.film-caption h1')).toHaveText('دبي')
+  await expect(page.locator('.film-local')).toContainText('المغرب')
+  await expect(page.locator('.film-local time')).toHaveText('17:39')
+  await page.getByRole('button', { name: 'إيقاف الجولة مؤقتًا' }).click()
+  await page.getByRole('button', { name: 'المدينة التالية' }).click()
+  await expect(page.locator('.film-caption h1')).toHaveText('الرياض')
+  await verifyControls(page, '.film button, .film select')
+  await page.getByLabel('الصلاة في الجولة').selectOption({ label: 'الفجر' })
+  await expect(page.locator('.film-local')).toContainText('الفجر')
+  await page.getByRole('button', { name: 'إنهاء الجولة' }).click()
+  await expect(page.locator('.feed-heading h1')).toHaveText('الأذان الآن')
+})
+
+test('Arabic numbers in coordinate search and settings work on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 667 })
+  await open(page)
+  await page.getByRole('button', { name: 'البحث عن مدينة' }).click()
+  await page.getByRole('button', { name: 'إدخال الإحداثيات' }).click()
+  await page.getByLabel('خط العرض', { exact: true }).fill('٢٥٫٢٠٤٨')
+  await page.getByLabel('خط الطول', { exact: true }).fill('٥٥٫٢٧٠٨')
+  await page.getByRole('button', { name: 'استخدام الموقع' }).click()
+  await expect(page.locator('tbody tr').nth(4).locator('td')).toHaveText('17:38')
+  await page.getByRole('button', { name: 'الإعدادات' }).click()
+  await page.getByRole('switch', { name: /12/ }).click()
+  await page.keyboard.press('Escape')
+  await expect(page.locator('tbody tr').nth(4).locator('td')).toHaveText(/05:38.*م/)
+  await page.getByRole('button', { name: 'إغلاق اللوحة' }).click()
+  await page.getByRole('button', { name: 'عرض الكل' }).click()
+  await expect(page.locator('dialog .feed li')).toHaveCount(50)
+  await page.getByRole('button', { name: 'عرض المزيد من المواقع' }).click()
+  await expect(page.locator('dialog .feed li')).toHaveCount(100)
+})

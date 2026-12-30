@@ -12,12 +12,14 @@ release lockfile.
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The city atlas
 combines [cities15000.zip](https://download.geonames.org/export/dump/cities15000.zip),
 [cities500.zip](https://download.geonames.org/export/dump/cities500.zip),
+[alternateNamesV2.zip](https://download.geonames.org/export/dump/alternateNamesV2.zip),
 [countryInfo.txt](https://download.geonames.org/export/dump/countryInfo.txt),
 [admin1CodesASCII.txt](https://download.geonames.org/export/dump/admin1CodesASCII.txt)
 and [admin2Codes.txt](https://download.geonames.org/export/dump/admin2Codes.txt).
 Time zone links come from the public-domain [IANA database](https://data.iana.org/time-zones/tzdb/backward).
 Prayer Globe filters places, removes unused fields, joins administrative
-names, disambiguates namesakes and shortens some labels. The source repository documents the selection
+names, disambiguates namesakes and shortens some labels. Arabic labels combine
+GeoNames alternate names with curated spellings and transliterations. The source repository documents the selection
 in `src/data/README.md`. [GeoNames’ data notice](https://download.geonames.org/export/dump/readme.txt)
 applies. The data is provided as is, without a guarantee of accuracy, currency
 or completeness.
@@ -113,6 +115,8 @@ The application bundles variable WOFF2 fonts from [Fontsource](https://fontsourc
 The following copyright notices and [SIL Open Font License](https://openfontlicense.org/)
 apply to the respective fonts.
 
+- Noto Sans Arabic, `@fontsource-variable/noto-sans-arabic` 6.0.0
+  — Copyright 2022 The Noto Project Authors (https://github.com/notofonts/arabic)
 - Geist, `@fontsource-variable/geist` 6.0.1
   — Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)
 - Manrope, `@fontsource-variable/manrope` 6.0.0

@@ -12,5 +12,18 @@ export default defineConfig({
     channel: process.env.BROWSER_CHANNEL,
     launchOptions: { args: ['--enable-unsafe-swiftshader'] },
   },
+  projects: [
+    { name: 'Arabic default', testMatch: '**/arabic.e2e.ts' },
+    {
+      name: 'English preference',
+      testIgnore: '**/arabic.e2e.ts',
+      use: {
+        storageState: {
+          cookies: [],
+          origins: [{ origin: baseURL, localStorage: [{ name: 'prayer-globe-language', value: 'en' }] }],
+        },
+      },
+    },
+  ],
   webServer: { command: 'npm run preview -- --host 127.0.0.1 --port 4341 --strictPort', url: baseURL },
 })

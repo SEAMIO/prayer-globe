@@ -3,6 +3,8 @@ import type { useTimeline } from './useTimeline'
 import { CaretDown, Pause, Play } from '@phosphor-icons/react'
 import { day } from './globe/utils/globePositionUtils'
 
+import { useLanguage } from '../lib/language'
+import { arabicLocale } from '../lib/format'
 import './Timeline.css'
 
 const minutesPerDay = 1440
@@ -32,6 +34,7 @@ function minuteAt(event: PointerEvent<HTMLDivElement>) {
 }
 
 export function Timeline({ timeline }: { timeline: ReturnType<typeof useTimeline> }) {
+  const { ar } = useLanguage()
   const { now, setNow, mode, setMode, speed, setSpeed } = timeline
   const slider = useRef<HTMLInputElement>(null)
   const [hover, setHover] = useState<number>()
@@ -41,6 +44,7 @@ export function Timeline({ timeline }: { timeline: ReturnType<typeof useTimeline
   }
 
   const playing = mode === 'playing'
+  const action = playing ? (ar ? 'إيقاف مؤقت' : 'Pause') : ar ? 'تشغيل اليوم' : 'Play a day'
   const live = mode === 'live'
   const d = new Date(now)
   const fraction = (now % day) / day
@@ -48,15 +52,15 @@ export function Timeline({ timeline }: { timeline: ReturnType<typeof useTimeline
   return (
     <footer>
       <div className="time-stamp">
-        <div>
+        <div dir="ltr">
           {utc} <span>UTC</span>
         </div>
         <small>
-          {d.toLocaleDateString('en-GB', {
+          {d.toLocaleDateString(ar ? arabicLocale : 'en-GB', {
             day: 'numeric',
             month: 'short',
             year: 'numeric',
-            weekday: 'short',
+            weekday: ar ? undefined : 'short',
             timeZone: 'UTC',
           })}
         </small>
@@ -64,28 +68,28 @@ export function Timeline({ timeline }: { timeline: ReturnType<typeof useTimeline
       <button
         aria-pressed={live}
         className="live"
-        title="Return to real time"
+        title={ar ? 'العودة إلى الوقت الحالي' : 'Return to real time'}
         onClick={() => {
           setNow(Date.now())
           setMode('live')
         }}
       >
         <i />
-        {live ? 'Live' : 'Go live'}
+        {ar ? (live ? 'مباشر' : 'الآن') : live ? 'Live' : 'Go live'}
       </button>
       <div className="transport">
         <button
           className="play"
-          title={playing ? 'Pause' : 'Play a day'}
-          aria-label={playing ? 'Pause' : 'Play a day'}
+          title={action}
+          aria-label={action}
           onClick={() => setMode(playing ? 'paused' : 'playing')}
         >
           {playing ? <Pause weight="fill" /> : <Play weight="fill" />}
         </button>
-        <label className="speed">
+        <label className="speed" dir="ltr">
           {speed}× <CaretDown size={12} />
           <select
-            aria-label="Playback speed"
+            aria-label={ar ? 'سرعة التشغيل' : 'Playback speed'}
             value={speed}
             onChange={(e) => setSpeed(Number(e.target.value))}
           >
@@ -99,6 +103,7 @@ export function Timeline({ timeline }: { timeline: ReturnType<typeof useTimeline
       </div>
       <div
         className="track"
+        dir="ltr"
         onPointerDown={(event) => {
           if (!event.isPrimary || event.button !== 0) return
           event.preventDefault()
@@ -143,7 +148,7 @@ export function Timeline({ timeline }: { timeline: ReturnType<typeof useTimeline
           min={0}
           max={minutesPerDay - 1}
           value={Math.floor((now % day) / 60000)}
-          aria-label="Time of day in UTC"
+          aria-label={ar ? 'الوقت بالتوقيت العالمي المنسق' : 'Time of day in UTC'}
           aria-valuetext={utc + ' UTC'}
           onChange={(event) => seek(event.currentTarget.valueAsNumber)}
           onKeyDown={() => setHover(undefined)}

@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/geist';
 @import '@fontsource-variable/manrope';
+@import '@fontsource-variable/noto-sans-arabic';
 
 :root {
   color-scheme: dark;
@@ -10,7 +11,9 @@
   --line: #aec8ec24;
   --glass: #101b2abf;
   --title: 'Manrope Variable', sans-serif;
-  font-family: 'Geist Variable', system-ui, sans-serif;
+  --latin: 'Geist Variable', system-ui, sans-serif;
+  --arabic: 'Noto Sans Arabic Variable', Tahoma, sans-serif;
+  font-family: var(--latin);
   color: var(--ink);
   background: #060a13;
   font-synthesis: none;
@@ -57,7 +60,8 @@ button svg {
   grid-template-rows: var(--top) minmax(0, 1fr) var(--foot);
   height: 100dvh;
   padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
-  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
   box-sizing: border-box;
   background:
     radial-gradient(ellipse at 66% 46%, #0d213c80 0%, transparent 60%),
@@ -145,10 +149,10 @@ nav svg,
   width: clamp(200px, 19vw, 320px);
   color: #a7b5c8;
   justify-content: flex-start;
-  padding: 0 11px 0 15px;
+  padding-inline: 15px 11px;
 }
 .search-button kbd {
-  margin-left: auto;
+  margin-inline-start: auto;
   display: grid;
   place-items: center;
   width: 21px;
@@ -167,7 +171,7 @@ nav svg,
 }
 .compare-button svg {
   width: 18px;
-  margin-right: 9px;
+  margin-inline-end: 9px;
 }
 .compare-button span {
   white-space: pre;
@@ -180,7 +184,7 @@ nav svg,
   width: 1px;
   background: var(--line);
   height: 25px;
-  margin: 0 5px 0 8px;
+  margin-inline: 8px 5px;
 }
 .plain {
   color: #c4d0df;
@@ -193,7 +197,7 @@ nav .plain svg {
   height: 23px;
 }
 nav .plain:last-child {
-  margin-right: -7px;
+  margin-inline-end: -7px;
 }
 .plain:hover,
 .search-button:hover,
@@ -209,8 +213,9 @@ main {
 }
 .stage {
   position: absolute;
-  inset: 0 0 0 calc(var(--side) + var(--edge) * 0.55);
-  transition: left 0.55s cubic-bezier(0.2, 0.82, 0.25, 1);
+  inset: 0;
+  inset-inline-start: calc(var(--side) + var(--edge) * 0.55);
+  transition: inset-inline-start 0.55s cubic-bezier(0.2, 0.82, 0.25, 1);
 }
 .earth-host {
   position: absolute;
@@ -252,7 +257,7 @@ main {
 }
 .map-tools {
   position: absolute;
-  right: var(--edge);
+  inset-inline-end: var(--edge);
   top: calc(50% - var(--legend) / 2);
   transform: translateY(-50%);
   display: grid;
@@ -309,11 +314,11 @@ main {
   background: #bbd5ff18;
 }
 .immersive .stage {
-  left: 0;
+  inset-inline-start: 0;
 }
 aside {
   position: absolute;
-  left: var(--edge);
+  inset-inline-start: var(--edge);
   width: var(--side);
   top: 47%;
   transform: translateY(-50%);
@@ -322,7 +327,7 @@ aside {
   scrollbar-color: #97a8c633 transparent;
   overflow: auto;
   padding: 5px;
-  margin-left: -5px;
+  margin-inline-start: -5px;
   box-sizing: content-box;
 }
 .handle {
@@ -503,8 +508,8 @@ footer {
 }
 .transport {
   gap: 10px;
-  padding-left: clamp(16px, 2vw, 36px);
-  border-left: 1px solid var(--line);
+  padding-inline-start: clamp(16px, 2vw, 36px);
+  border-inline-start: 1px solid var(--line);
 }
 .play {
   border-radius: 50%;
@@ -562,7 +567,7 @@ dialog h2,
   line-height: 1.25;
 }
 dialog .plain {
-  margin-right: -8px;
+  margin-inline-end: -8px;
 }
 dialog .feed {
   margin-top: 10px;
@@ -599,7 +604,7 @@ dialog .feed li button {
   width: 100%;
   font-size: 15px;
   padding: 10px 12px;
-  text-align: left;
+  text-align: start;
   display: flex;
   align-items: center;
   border-radius: 10px;
@@ -656,14 +661,14 @@ dialog .feed li button {
   border-radius: 50%;
   background: #fff;
   position: absolute;
-  left: 3px;
+  inset-inline-start: 3px;
   top: 3px;
 }
 .setting[aria-checked='true'] i {
   background: var(--gold);
 }
 .setting[aria-checked='true'] i:before {
-  left: 17px;
+  inset-inline-start: 17px;
   background: #152132;
 }
 .viewing {
@@ -684,7 +689,7 @@ aside.selected {
 .city-column {
   overflow-wrap: anywhere;
   min-width: 0;
-  text-align: left;
+  text-align: start;
   line-height: 1.3;
   font-size: 14px;
 }
@@ -740,14 +745,14 @@ table {
   margin-top: 16px;
   font-size: 14px;
   width: 100%;
-  text-align: right;
+  text-align: end;
 }
 table th {
   font-weight: 500;
   color: #d9e2f3;
 }
 table th:first-child {
-  text-align: left;
+  text-align: start;
 }
 thead th {
   font-size: 12px;
@@ -832,7 +837,7 @@ td.passed {
     padding: 7px;
   }
   .map-tools {
-    right: 14px;
+    inset-inline-end: 14px;
   }
   footer {
     gap: 12px;
@@ -847,16 +852,16 @@ td.passed {
     font-size: 12px;
   }
   .transport {
-    padding-left: 12px;
+    padding-inline-start: 12px;
   }
   .search-button {
     width: 175px;
   }
   .stage {
-    left: calc(var(--side) + 24px);
+    inset-inline-start: calc(var(--side) + 24px);
   }
   .earth-host {
-    right: 50px;
+    inset-inline-end: 50px;
   }
 }
 /* Keep a tall tablet in the same orientation as a portrait phone. */
@@ -900,7 +905,7 @@ td.passed {
     padding: 0 12px;
   }
   .compare-button svg {
-    margin-right: 6px;
+    margin-inline-end: 6px;
   }
   .stage {
     inset: 0 0 var(--sheet);
@@ -909,7 +914,7 @@ td.passed {
     inset: -1% 0 var(--legend);
   }
   .map-tools {
-    right: 12px;
+    inset-inline-end: 12px;
     top: auto;
     bottom: calc(var(--legend) + 5px);
     transform: none;
@@ -969,7 +974,7 @@ td.passed {
     place-items: center;
     position: absolute;
     top: 0;
-    left: 0;
+    inset-inline-start: 0;
     width: 100%;
     height: 23px;
   }
@@ -994,7 +999,7 @@ td.passed {
     position: absolute;
     min-height: 26px;
     top: 22px;
-    right: var(--edge);
+    inset-inline-end: var(--edge);
     font-size: 13px;
     gap: 6px;
     margin: 0;
@@ -1184,7 +1189,7 @@ td.passed {
     --sheet: 0px;
   }
   .feed-heading h1 {
-    margin-right: 82px;
+    margin-inline-end: 82px;
   }
   .feed-heading p {
     width: fit-content;
@@ -1217,7 +1222,7 @@ td.passed {
     --foot: 112px;
   }
   .map-tools {
-    right: 10px;
+    inset-inline-end: 10px;
   }
   nav {
     gap: 3px;
@@ -1312,7 +1317,7 @@ td.passed {
     column-gap: 5px;
   }
   .feed-heading h1 {
-    margin-right: 75px;
+    margin-inline-end: 75px;
   }
   .details h2 {
     font-size: 19px;
@@ -1329,14 +1334,6 @@ td.passed {
   }
 }
 @media (max-width: 319px) {
-  .brand {
-    font-size: 0;
-    gap: 0;
-  }
-  .brand img {
-    width: 30px;
-    height: 30px;
-  }
   .time-stamp {
     width: 80px;
   }
@@ -1528,14 +1525,14 @@ td.passed {
       --side: clamp(172px, 35vw, 200px);
     }
     .app:not(.viewing) .stage {
-      left: calc(var(--side) + var(--edge) + 6px);
+      inset-inline-start: calc(var(--side) + var(--edge) + 6px);
     }
     .app.immersive .stage {
-      left: 0;
+      inset-inline-start: 0;
     }
     .app:not(.viewing) aside {
       width: var(--side);
-      left: var(--edge);
+      inset-inline-start: var(--edge);
       height: 100%;
       max-height: 100%;
       background: transparent;
@@ -1566,7 +1563,7 @@ td.passed {
       padding: 6px 4px;
     }
     .map-tools {
-      right: 6px;
+      inset-inline-end: 6px;
     }
     .map-tools > button {
       width: 31px;
@@ -1582,7 +1579,7 @@ td.passed {
       --side: clamp(262px, 40vw, 310px);
     }
     .stage {
-      left: calc(var(--side) + var(--edge) + 8px);
+      inset-inline-start: calc(var(--side) + var(--edge) + 8px);
     }
     .earth-host {
       inset: 0 0 var(--legend);
@@ -1591,7 +1588,8 @@ td.passed {
     aside.selected,
     .opened aside,
     .opened aside.selected {
-      inset: 0 auto auto var(--edge);
+      inset-block: 0 auto;
+      inset-inline: var(--edge) auto;
       width: var(--side);
       box-sizing: border-box;
       max-height: 100%;
@@ -1623,7 +1621,7 @@ td.passed {
   .app .feed-heading h1,
   .previewing .feed-heading h1 {
     font-size: 22px;
-    margin-right: 0;
+    margin-inline-end: 0;
   }
   .feed-heading p {
     font-size: 12px;
@@ -1679,7 +1677,7 @@ td.passed {
   }
   .map-tools {
     gap: 3px;
-    right: 6px;
+    inset-inline-end: 6px;
   }
   .map-tools > button {
     width: 29px;
@@ -1755,7 +1753,7 @@ td.passed {
 .cinema-button:hover {
   background: #e9b26a20;
 }
-@media (min-width: 801px) and (max-width: 1070px) and (orientation: landscape) {
+@media (min-width: 801px) and (max-width: 1130px) and (orientation: landscape) {
   .cinema-button {
     width: 43px;
     padding: 0;
@@ -1785,7 +1783,7 @@ td.passed {
   .cinema-button {
     position: absolute;
     top: calc(var(--top) + 3px + env(safe-area-inset-top));
-    left: var(--edge);
+    inset-inline-start: var(--edge);
     height: 34px;
     font-size: 12px;
     background: #0e1623df;
@@ -1830,7 +1828,7 @@ td.passed {
   display: block;
   min-height: 0;
   --film-edge: clamp(28px, 5vw, 94px);
-  background: radial-gradient(ellipse at 75% 44%, #132640, #050c17 55%, #030711 95%);
+  background: radial-gradient(ellipse at var(--film-center, 75%) 44%, #132640, #050c17 55%, #030711 95%);
 }
 .cinema main,
 .cinema .stage,
@@ -1841,8 +1839,8 @@ td.passed {
   pointer-events: none;
 }
 .cinema .earth-host {
-  left: 24%;
-  mask-image: linear-gradient(to right, transparent, #000 26%);
+  inset-inline-start: 24%;
+  mask-image: linear-gradient(var(--film-direction, 90deg), transparent, #000 26%);
   animation: reveal 1.25s ease-out both;
 }
 .film {
@@ -1855,7 +1853,7 @@ td.passed {
     max(5dvh, env(safe-area-inset-bottom)) max(var(--film-edge), env(safe-area-inset-left));
   background:
     linear-gradient(0deg, #030811 0%, #030811c7 10%, transparent 33%, transparent 79%, #030811d6),
-    linear-gradient(90deg, #050b15 0%, #050b15e6 16%, #050b1560 38%, transparent 54%);
+    linear-gradient(var(--film-direction, 90deg), #050b15 0%, #050b15e6 16%, #050b1560 38%, transparent 54%);
 }
 .film-head,
 .film-controls {
@@ -1967,8 +1965,8 @@ td.passed {
   height: 1.1em;
 }
 .film-local time {
-  border-left: 1px solid #d7e1f956;
-  padding-left: 17px;
+  border-inline-start: 1px solid #d7e1f956;
+  padding-inline-start: 17px;
   line-height: 1.05;
   font-weight: 550;
 }
@@ -2019,7 +2017,7 @@ td.passed {
   color: var(--ink);
 }
 .film-next {
-  text-align: right;
+  text-align: end;
   font-size: 13px;
   color: #a4b7cf;
 }
@@ -2053,20 +2051,6 @@ td.passed {
   animation: none;
 }
 @media (orientation: portrait), (max-width: 690px) and (min-height: 531px) {
-  @media (min-width: 480px) and (max-width: 560px) and (max-height: 530px) {
-    .cinema-button {
-      padding: 0 7px;
-      font-size: 12px;
-      gap: 4px;
-      height: 33px;
-    }
-    .cinema-button svg {
-      width: 16px;
-    }
-    .brand {
-      font-size: 16px;
-    }
-  }
   .app.cinema {
     padding: 0;
     --film-edge: clamp(18px, 5vw, 35px);
@@ -2167,20 +2151,6 @@ td.passed {
   }
 }
 @media (max-height: 530px) and (orientation: landscape) {
-  @media (min-width: 480px) and (max-width: 560px) and (max-height: 530px) {
-    .cinema-button {
-      padding: 0 7px;
-      font-size: 12px;
-      gap: 4px;
-      height: 33px;
-    }
-    .cinema-button svg {
-      width: 16px;
-    }
-    .brand {
-      font-size: 16px;
-    }
-  }
   .app.cinema {
     padding: 0;
     --film-edge: 24px;
@@ -2219,5 +2189,321 @@ td.passed {
   }
   .film-caption p {
     font-size: 12px;
+  }
+}
+
+/* The switch stays in the destination language in both versions. */
+nav .language {
+  width: 43px;
+  height: 34px;
+  font: 560 13px/1 var(--latin);
+  color: var(--gold);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+nav .language:lang(ar) {
+  font: 600 14px/1.6 var(--arabic);
+}
+nav .language:hover {
+  background: #f4d49e14;
+}
+.brand,
+nav button {
+  white-space: nowrap;
+}
+@media (max-width: 1130px) {
+  nav {
+    gap: 6px;
+  }
+  nav .language {
+    width: 39px;
+  }
+}
+@media (min-width: 801px) and (max-width: 899px) and (orientation: landscape) {
+  .sep,
+  .search-button kbd {
+    display: none;
+  }
+  nav .search-button {
+    width: 157px;
+  }
+}
+@media (max-width: 620px) {
+  nav {
+    gap: 3px;
+  }
+  nav .language {
+    width: 35px;
+    height: 32px;
+    font-size: 12px;
+  }
+  nav .language:lang(ar) {
+    font-size: 12px;
+  }
+  .compare-button {
+    padding-inline: 9px;
+  }
+}
+@media (max-width: 410px) {
+  .compare-button svg {
+    display: none;
+  }
+  nav {
+    gap: 2px;
+  }
+}
+@media (max-width: 369px) {
+  nav {
+    gap: 0;
+  }
+  .compare-button {
+    padding-inline: 6px;
+  }
+  nav .plain,
+  nav .search-button {
+    width: 30px;
+  }
+  .brand {
+    gap: 4px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 329px) {
+  header .brand {
+    font-size: 0;
+    gap: 0;
+  }
+  .brand img {
+    width: 30px;
+    height: 30px;
+  }
+}
+@media (min-width: 480px) and (max-width: 535px) and (max-height: 530px),
+  (min-width: 561px) and (max-width: 620px) {
+  .cinema-button {
+    width: 36px;
+    padding: 0;
+  }
+  .cinema-button span {
+    display: none;
+  }
+}
+
+/* Use the natural joins and generous vertical metrics of Arabic script.
+   Latin digits share the same baseline across all three clocks. */
+:root:lang(ar) {
+  --title: 'Geist Variable', var(--arabic);
+  font-family: var(--title);
+  --film-direction: 270deg;
+  --film-center: 25%;
+}
+:lang(ar):is(
+  .brand,
+  h1,
+  h2,
+  .feed strong,
+  .city-column strong,
+  .live,
+  .film-title,
+  .film-country,
+  .film-caption h1,
+  .film-local
+) {
+  letter-spacing: normal;
+}
+:lang(ar):is(.brand, .film-title) {
+  line-height: 1.65;
+  font-weight: 700;
+}
+:lang(ar):is(h1, h2, .city-column strong) {
+  line-height: 1.55;
+}
+:lang(ar) .search-button {
+  gap: 8px;
+}
+:lang(ar) .search-button kbd {
+  font-family: var(--latin);
+}
+:lang(ar) .legend button {
+  font-size: 15px;
+  line-height: 1.5;
+}
+:lang(ar) .see-all:hover svg {
+  transform: translateX(-4px);
+}
+:lang(ar) .feed li button {
+  line-height: 1.55;
+}
+:lang(ar) .feed strong {
+  font-weight: 620;
+}
+:lang(ar) .feed small {
+  margin-top: 1px;
+}
+:lang(ar) .city-column {
+  line-height: 1.6;
+}
+:lang(ar) .live {
+  font-size: 13px;
+  font-weight: 560;
+  line-height: 1.5;
+}
+:lang(ar) .time-stamp div {
+  text-align: right;
+}
+:lang(ar) .results button {
+  line-height: 1.6;
+}
+:lang(ar) .results p,
+:lang(ar) .copy {
+  font-size: 15px;
+  line-height: 1.95;
+}
+:lang(ar) .film-caption h1 {
+  line-height: 1.45;
+  margin-block: 0.08em 0.18em;
+}
+:lang(ar) .film-country {
+  font-size: clamp(15px, 1.3vw, 22px);
+}
+:lang(ar) .film-next strong {
+  line-height: 1.55;
+}
+:lang(ar) .film-local time {
+  line-height: 1.5;
+}
+:lang(ar) .film-local time bdi {
+  direction: ltr;
+}
+:lang(ar) .film-count {
+  text-align: start;
+}
+:lang(ar) .film-line {
+  direction: ltr;
+}
+@media (max-width: 800px), (max-width: 1100px) and (orientation: portrait) {
+  :lang(ar) .feed-heading h1 {
+    line-height: 1.4;
+  }
+  :lang(ar) .feed-heading p {
+    margin-top: 1px;
+  }
+  :lang(ar) .feed li button {
+    padding-block: 8px;
+  }
+  :lang(ar) .legend button {
+    font-size: 14px;
+    padding-block: 9px;
+  }
+  :lang(ar) .live {
+    font-size: 12px;
+  }
+  :lang(ar) .film-country {
+    font-size: 14px;
+  }
+}
+@media (max-width: 560px) {
+  :lang(ar) .legend button {
+    font-size: 13px;
+  }
+  :lang(ar) .brand {
+    font-weight: 680;
+  }
+}
+@media (max-width: 360px), (max-height: 530px) {
+  :lang(ar) .legend button {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  :lang(ar) .city-column small {
+    font-size: 11px;
+  }
+  :lang(ar) .city-column .local {
+    font-size: 17px;
+  }
+  :lang(ar) .details td {
+    font-size: 13px;
+  }
+}
+@media (max-height: 530px) {
+  :lang(ar) .legend button {
+    padding-block: 6px;
+  }
+  :lang(ar) .feed li button {
+    padding-block: 6px;
+  }
+  :lang(ar) .live {
+    font-size: 12px;
+  }
+}
+@media (min-width: 801px) and (min-height: 531px) and (max-height: 795px) {
+  :lang(ar) .now .feed li button {
+    line-height: 1.43;
+    padding-block: clamp(3px, calc(8dvh - 39.5px), 11px);
+  }
+  :lang(ar) .feed-heading h1 {
+    line-height: 1.35;
+  }
+}
+@media (min-width: 320px) and (max-width: 329px) {
+  header .brand:lang(ar) {
+    font-size: 15px;
+    gap: 4px;
+  }
+}
+@media (min-width: 320px) and (max-width: 560px) {
+  :lang(ar) .feed small {
+    font-size: 12.5px;
+  }
+  :lang(ar) .legend button {
+    font-size: 13px;
+  }
+}
+@media (min-height: 640px) and (max-height: 710px) and (max-width: 800px) {
+  :lang(ar) .opened .selected .primary {
+    margin-top: 10px;
+    min-height: 40px;
+  }
+  :lang(ar) .opened .selected .caption {
+    margin-top: 6px;
+  }
+  :lang(ar) .opened .selected .city-column {
+    line-height: 1.45;
+  }
+  :lang(ar) .opened .selected .double .city-column {
+    grid-template-rows: 1fr minmax(24px, auto) auto auto auto;
+  }
+}
+
+@media (max-height: 350px) and (min-width: 801px) {
+  .feed-heading {
+    margin: 0 0 4px;
+  }
+  .now .feed li button {
+    padding-block: 5px;
+  }
+  .now .see-all {
+    min-height: 28px;
+  }
+}
+@media (min-width: 900px) and (min-height: 800px) and (orientation: landscape),
+  (min-width: 1101px) and (min-height: 800px) {
+  :lang(ar) .feed small {
+    font-size: 14px;
+  }
+  :lang(ar) .feed strong {
+    font-size: 17px;
+  }
+  :lang(ar) .now .feed li button {
+    padding-block: clamp(12px, 1.55dvh, 20px);
+  }
+  :lang(ar) .feed-heading p,
+  :lang(ar) .see-all {
+    font-size: 15px;
+  }
+}
+@media (min-width: 1150px) and (orientation: landscape) {
+  nav:lang(ar) :is(.compare-button, .cinema-button, .search-button) {
+    font-size: 15px;
   }
 }

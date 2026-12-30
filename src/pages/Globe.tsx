@@ -1,10 +1,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react'
-import { ArrowRight, ArrowsLeftRight, FilmSlate, GearSix, Info, MagnifyingGlass } from '@phosphor-icons/react'
-import { cities, prepareSearch, type City } from '../data/cities'
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowsLeftRight,
+  FilmSlate,
+  GearSix,
+  Info,
+  MagnifyingGlass,
+} from '@phosphor-icons/react'
+import { cities, cityName, prepareSearch, type City } from '../data/cities'
 import { loadWorld } from '../data/world'
 import { worldEvents } from '../lib/worldEvents'
 import { prayers, type Prayer, type PrayerEvent } from '../lib/prayers'
-import { colors } from '../lib/format'
+import { colors, prayerName } from '../lib/format'
+import { useLanguage } from '../lib/language'
 import { Details, EventList } from '../components/CityPanel'
 import { useTimeline } from '../components/useTimeline'
 import { Cinematic } from '../components/Cinematic'
@@ -56,7 +65,16 @@ function sample(calls: PrayerEvent[]) {
   return [...result].sort((a, b) => prayers.indexOf(a.prayer) - prayers.indexOf(b.prayer))
 }
 
+function placeCount(n: number, ar: boolean) {
+  const count = n.toLocaleString('en-US')
+  if (!ar) return count + (n === 1 ? ' place' : ' places')
+  if (n === 1) return 'موقع واحد'
+  if (n === 2) return 'موقعان'
+  return count + (n % 100 >= 3 && n % 100 <= 10 ? ' مواقع' : ' موقعًا')
+}
+
 export default function Globe() {
+  const { ar, setLanguage } = useLanguage()
   const [tour, setTour] = useState<Tour | null>(null)
   const launch = useRef<HTMLButtonElement>(null)
   const progress = useRef<HTMLDivElement>(null)
@@ -184,9 +202,16 @@ export default function Globe() {
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
   }, [modal, tour, compare, selected.length, viewing, immersive, closePanel, mobileOpen, search])
-  const heading = filter ?? 'Adhan'
+  const heading = filter ? prayerName(filter, ar) : ar ? 'الأذان' : 'Adhan'
   const feed = { choose: (c: City) => choose(c), hover: setHover, twelve }
-  const panelTitle = heading + (mode === 'live' ? ' now' : ' preview')
+  const panelTitle = ar
+    ? mode === 'live'
+      ? heading + ' الآن'
+      : 'معاينة ' + heading
+    : heading + (mode === 'live' ? ' now' : ' preview')
+  const searchTitle = ar ? 'البحث عن مدينة' : 'Search cities'
+  const aboutTitle = ar ? 'عن عالم الأذان' : 'About Prayer Globe'
+  const settingsTitle = ar ? 'الإعدادات' : 'Settings'
   return (
     <div
       className={[
@@ -209,54 +234,68 @@ export default function Globe() {
               setFilter(null)
               setImmersive(false)
             }}
-            aria-label="Prayer Globe home"
+            aria-label={ar ? 'عالم الأذان، الصفحة الرئيسية' : 'Prayer Globe home'}
           >
             <img src="./mark.svg?v=2" alt="" />
-            Prayer Globe
+            {ar ? 'عالم الأذان' : 'Prayer Globe'}
           </button>
-          <nav aria-label="Explore">
+          <nav aria-label={ar ? 'استكشف' : 'Explore'}>
             <button
               className="search-button"
               onClick={() => search(compare && selected.length < 2 ? selected.length : undefined)}
-              aria-label="Search cities"
+              aria-label={searchTitle}
             >
               <MagnifyingGlass />
-              <span>Search cities</span>
+              <span>{searchTitle}</span>
               <kbd>/</kbd>
             </button>
             <button className="compare-button" onClick={startCompare}>
               <ArrowsLeftRight weight="bold" />
               {selected.length === 2 ? (
-                'Clear'
+                ar ? (
+                  'مسح'
+                ) : (
+                  'Clear'
+                )
               ) : (
                 <>
-                  Compare<span> cities</span>
+                  {ar ? 'مقارنة' : 'Compare'}
+                  <span>{ar ? ' المدن' : ' cities'}</span>
                 </>
               )}
             </button>
             <button
               className="cinema-button"
               ref={launch}
-              aria-label="Cinematic mode"
-              title="Follow a prayer wave"
+              aria-label={ar ? 'جولة سينمائية' : 'Cinematic mode'}
+              title={ar ? 'تتبّع موجة الأذان' : 'Follow a prayer wave'}
               onClick={() => startTour(filter ?? 'Maghrib')}
             >
               <FilmSlate size={19} />
-              <span>Cinematic</span>
+              <span>{ar ? 'جولة سينمائية' : 'Cinematic'}</span>
             </button>
             <span className="sep" />
             <button
+              className="language"
+              lang={ar ? 'en' : 'ar'}
+              title={ar ? 'Switch to English' : 'التبديل إلى العربية'}
+              aria-label={ar ? 'English' : 'العربية'}
+              onClick={() => setLanguage(ar ? 'en' : 'ar')}
+            >
+              {ar ? 'EN' : 'عربي'}
+            </button>
+            <button
               className="plain"
-              aria-label="Settings"
-              title="Settings"
+              aria-label={settingsTitle}
+              title={settingsTitle}
               onClick={() => setModal('settings')}
             >
               <GearSix />
             </button>
             <button
               className="plain"
-              aria-label="About Prayer Globe"
-              title="About"
+              aria-label={aboutTitle}
+              title={ar ? 'عن التطبيق' : 'About'}
               onClick={() => setModal('about')}
             >
               <Info />
@@ -266,7 +305,9 @@ export default function Globe() {
       )}
       <main>
         <div className="stage">
-          <Suspense fallback={<div className="loading">Mapping the world…</div>}>
+          <Suspense
+            fallback={<div className="loading">{ar ? 'جارٍ تحميل الخريطة…' : 'Mapping the world…'}</div>}
+          >
             <GlobeViewer
               tour={tour}
               advance={step}
@@ -287,17 +328,25 @@ export default function Globe() {
             />
           </Suspense>
           {!tour && (
-            <div className="legend" role="group" aria-label="Filter prayer waves">
+            <div className="legend" role="group" aria-label={ar ? 'اختر موجة الصلاة' : 'Filter prayer waves'}>
               {prayers.map((prayer) => (
                 <button
                   key={prayer}
                   onClick={() => setFilter(filter === prayer ? null : prayer)}
                   aria-pressed={filter === prayer}
-                  title={filter === prayer ? 'Show all prayers' : 'Show only ' + prayer}
+                  title={
+                    filter === prayer
+                      ? ar
+                        ? 'عرض كل الصلوات'
+                        : 'Show all prayers'
+                      : ar
+                        ? 'عرض ' + prayerName(prayer, true) + ' فقط'
+                        : 'Show only ' + prayer
+                  }
                   className={filter && filter !== prayer ? 'muted' : ''}
                 >
                   <i style={{ background: colors[prayer], color: colors[prayer] }} />
-                  {prayer}
+                  {prayerName(prayer, ar)}
                 </button>
               ))}
             </div>
@@ -307,7 +356,9 @@ export default function Globe() {
           <aside ref={panel} className={viewing ? 'selected' : ''}>
             <button
               className="handle"
-              aria-label={mobileOpen ? 'Collapse panel' : 'Expand panel'}
+              aria-label={
+                mobileOpen ? (ar ? 'طي اللوحة' : 'Collapse panel') : ar ? 'توسيع اللوحة' : 'Expand panel'
+              }
               onClick={() => setMobileOpen(!mobileOpen)}
             >
               <i />
@@ -338,11 +389,13 @@ export default function Globe() {
                   <p>
                     {atlas === cities
                       ? unavailable
-                        ? 'Starter atlas · Limited coverage'
-                        : 'Loading world atlas…'
-                      : calls.length.toLocaleString('en-US') +
-                        (calls.length === 1 ? ' place' : ' places') +
-                        ' in the last 5 min'}
+                        ? ar
+                          ? 'أطلس مصغّر · تغطية محدودة'
+                          : 'Starter atlas · Limited coverage'
+                        : ar
+                          ? 'جارٍ تحميل الأطلس…'
+                          : 'Loading world atlas…'
+                      : placeCount(calls.length, ar) + (ar ? ' في آخر 5 دقائق' : ' in the last 5 min')}
                   </p>
                 </div>
                 <EventList events={featured} {...feed} />
@@ -355,14 +408,24 @@ export default function Globe() {
                       setModal('list')
                     }}
                   >
-                    View all
-                    <ArrowRight />
+                    {ar ? 'عرض الكل' : 'View all'}
+                    {ar ? <ArrowLeft /> : <ArrowRight />}
                   </button>
                 ) : (
                   <p className="caption">
-                    {next
-                      ? 'Coming up in ' + next.city.name + ' in ' + (next.time / 60000 - minute) + ' min'
-                      : 'No recent calls for this prayer.'}
+                    {next ? (
+                      ar ? (
+                        <>
+                          التالي في <bdi>{cityName(next.city, true)}</bdi> بعد {next.time / 60000 - minute} د
+                        </>
+                      ) : (
+                        'Coming up in ' + next.city.name + ' in ' + (next.time / 60000 - minute) + ' min'
+                      )
+                    ) : ar ? (
+                      'لم يحن وقت هذه الصلاة مؤخرًا.'
+                    ) : (
+                      'No recent calls for this prayer.'
+                    )}
                   </p>
                 )}
               </div>
@@ -388,8 +451,12 @@ export default function Globe() {
           close={closeDialog}
           title={
             edit !== undefined && compare
-              ? 'Select ' + (edit ? 'second' : 'first') + ' city'
-              : 'Search cities'
+              ? ar
+                ? edit
+                  ? 'اختر المدينة الثانية'
+                  : 'اختر المدينة الأولى'
+                : 'Select ' + (edit ? 'second' : 'first') + ' city'
+              : searchTitle
           }
         >
           <Search
@@ -410,24 +477,26 @@ export default function Globe() {
       {modal === 'list' && (
         <Dialog close={closeDialog} title={panelTitle}>
           <p className="caption">
-            {snapshot.calls.length.toLocaleString('en-US')} places · Five minutes ending at{' '}
-            {new Date(snapshot.at).toISOString().slice(11, 16)} UTC · Local times below
+            {placeCount(snapshot.calls.length, ar)}
+            {ar ? ' · خلال الدقائق الخمس المنتهية عند ' : ' · Five minutes ending at '}
+            <bdi dir="ltr">{new Date(snapshot.at).toISOString().slice(11, 16)} UTC</bdi>
+            {ar ? ' · الأوقات أدناه محلية' : ' · Local times below'}
           </p>
           <EventList events={snapshot.calls.slice(0, limit)} {...feed} />
           {snapshot.calls.length > limit && (
             <button className="primary" onClick={() => setLimit((n) => n + 50)}>
-              Show more places
+              {ar ? 'عرض المزيد من المواقع' : 'Show more places'}
             </button>
           )}
         </Dialog>
       )}
       {modal === 'about' && (
-        <Dialog close={closeDialog} title="About Prayer Globe">
+        <Dialog close={closeDialog} title={aboutTitle}>
           <About atlas={atlas} />
         </Dialog>
       )}
       {modal === 'settings' && (
-        <Dialog close={closeDialog} title="Display settings">
+        <Dialog close={closeDialog} title={ar ? 'إعدادات العرض' : 'Display settings'}>
           {(['twelve', 'miles', 'atmosphere', 'motion'] as const).map((key) => (
             <button
               key={key}
@@ -438,16 +507,18 @@ export default function Globe() {
             >
               {
                 {
-                  twelve: '12-hour local time',
-                  miles: 'Distance in miles',
-                  atmosphere: 'Atmospheric effects',
-                  motion: 'Motion and auto-rotation',
+                  twelve: ar ? 'التوقيت المحلي بنظام 12 ساعة' : '12-hour local time',
+                  miles: ar ? 'المسافة بالأميال' : 'Distance in miles',
+                  atmosphere: ar ? 'تأثيرات الغلاف الجوي' : 'Atmospheric effects',
+                  motion: ar ? 'الحركة والدوران التلقائي' : 'Motion and auto-rotation',
                 }[key]
               }
               <i />
             </button>
           ))}
-          <p className="caption">Preferences are stored on this device.</p>
+          <p className="caption">
+            {ar ? 'تُحفظ تفضيلاتك على هذا الجهاز.' : 'Preferences are stored on this device.'}
+          </p>
         </Dialog>
       )}
     </div>

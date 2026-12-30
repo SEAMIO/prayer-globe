@@ -1,6 +1,7 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { MapPin } from '@phosphor-icons/react'
-import type { City } from '../data/cities'
+import { cityName, type City } from '../data/cities'
+import { useLanguage } from '../lib/language'
 import { calculateDistance } from './globe/utils/distanceCalculator'
 import './CustomPlace.css'
 
@@ -11,7 +12,12 @@ interface Props {
 }
 
 function decimal(text: string, limit: number) {
-  const value = text.trim().replace('−', '-').replace(',', '.')
+  // Decimal keyboards may produce Arabic-Indic or Eastern Arabic-Indic digits.
+  const value = text
+    .trim()
+    .replace(/[٠-٩۰-۹]/g, (digit) => String(digit.charCodeAt(0) & 15))
+    .replace('−', '-')
+    .replace(/[,٫،]/, '.')
   if (!/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(value)) return NaN
   const n = Number(value)
   return Math.abs(n) <= limit ? n : NaN
@@ -44,6 +50,7 @@ function degree(n: number, positive: string, negative: string) {
 }
 
 export function CustomPlace({ cities, select, exclude }: Props) {
+  const { ar } = useLanguage()
   const [latitude, setLatitude] = useState('')
   const [longitude, setLongitude] = useState('')
   const [name, setName] = useState('')
@@ -69,13 +76,38 @@ export function CustomPlace({ cities, select, exclude }: Props) {
   }, [cities])
 
   const duplicate = exclude && pointId(lat, lng) === pointId(exclude.lat, exclude.lng)
-  const error = !Number.isFinite(lat)
-    ? 'Enter a latitude from −90 to 90.'
-    : !Number.isFinite(lng)
-      ? 'Enter a longitude from −180 to 180.'
-      : duplicate
-        ? 'Choose a different point to compare.'
-        : ''
+  function validationError() {
+    if (!Number.isFinite(lat))
+      return ar ? (
+        <>
+          أدخل خط عرض بين <bdi dir="ltr">−90</bdi> و90.
+        </>
+      ) : (
+        'Enter a latitude from −90 to 90.'
+      )
+    if (!Number.isFinite(lng))
+      return ar ? (
+        <>
+          أدخل خط طول بين <bdi dir="ltr">−180</bdi> و180.
+        </>
+      ) : (
+        'Enter a longitude from −180 to 180.'
+      )
+    if (duplicate) return ar ? 'اختر موقعًا آخر للمقارنة.' : 'Choose a different point to compare.'
+  }
+  const error = validationError()
+
+  function zoneHint() {
+    if (!nearest)
+      return ar ? 'أدخل الإحداثيات لنقترح منطقة زمنية.' : 'Enter coordinates for a suggested time zone.'
+    if (override) return ar ? 'نعتمد المنطقة الزمنية التي اخترتها.' : 'Using your chosen time zone.'
+    if (!ar) return `Estimated from ${nearest.name}. Check the time zone, especially near borders.`
+    return (
+      <>
+        اقتراحنا مبني على توقيت <bdi>{cityName(nearest, ar)}</bdi>. تحقّق من المنطقة الزمنية، خاصةً قرب الحدود.
+      </>
+    )
+  }
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -96,29 +128,37 @@ export function CustomPlace({ cities, select, exclude }: Props) {
     const northSouth = axis === 'Latitude'
     const negative = /^[-−]/.test(text)
     const invalid = duplicate || (submitted && !Number.isFinite(northSouth ? lat : lng))
-    const [positiveSide, negativeSide] = northSouth ? ['North', 'South'] : ['East', 'West']
+    const [positiveSide, negativeSide] = northSouth
+      ? ar
+        ? ['شمال', 'جنوب']
+        : ['North', 'South']
+      : ar
+        ? ['شرق', 'غرب']
+        : ['East', 'West']
     const side = negative ? negativeSide : positiveSide
+    const other = negative ? positiveSide : negativeSide
     return (
       <div>
-        <label htmlFor={axis}>{axis}</label>
+        <label htmlFor={axis}>{ar ? (northSouth ? 'خط العرض' : 'خط الطول') : axis}</label>
         <div className="pin-degree">
           <input
             id={axis}
+            dir="ltr"
             inputMode="decimal"
             autoFocus={northSouth}
             autoComplete="off"
             placeholder={northSouth ? '25.2048' : '55.2708'}
             value={text}
-            onChange={(e) => change(e.target.value.trim())}
+            onChange={(e) => change(e.target.value.replace(/[\u061c\u200e\u200f]/g, '').trim())}
             aria-invalid={invalid}
             aria-describedby={invalid ? 'pin-guide pin-error' : 'pin-guide'}
           />
           <button
             type="button"
-            aria-label={side + ', switch to ' + (negative ? positiveSide : negativeSide)}
+            aria-label={ar ? side + '، تغيير إلى ' + other : side + ', switch to ' + other}
             onClick={() => change((negative ? '' : '-') + text.replace(/^[+−-]/, ''))}
           >
-            {side[0]}
+            {ar ? side : side[0]}
           </button>
         </div>
       </div>
@@ -131,19 +171,30 @@ export function CustomPlace({ cities, select, exclude }: Props) {
         {field('Latitude', latitude, setLatitude)}
         {field('Longitude', longitude, setLongitude)}
       </div>
-      <p id="pin-guide">Use decimal degrees. Tap N or E to switch to south or west.</p>
+      <p id="pin-guide">
+        {ar
+          ? 'أدخل الإحداثيات بالدرجات العشرية واضغط على الاتجاه لتغييره.'
+          : 'Use decimal degrees. Tap N or E to switch to south or west.'}
+      </p>
       {(duplicate || submitted) && error && (
         <p role="alert" id="pin-error">
           {error}
         </p>
       )}
       <label>
-        Place name <span>(optional)</span>
-        <input value={name} maxLength={24} placeholder="Map pin" onChange={(e) => setName(e.target.value)} />
+        {ar ? 'اسم الموقع' : 'Place name'} <span>{ar ? '(اختياري)' : '(optional)'}</span>
+        <input
+          value={name}
+          maxLength={24}
+          dir={name ? 'auto' : undefined}
+          placeholder={ar ? 'موقع على الخريطة' : 'Map pin'}
+          onChange={(e) => setName(e.target.value)}
+        />
       </label>
       <label>
-        Time zone
+        {ar ? 'المنطقة الزمنية' : 'Time zone'}
         <select
+          dir="ltr"
           value={zone}
           aria-describedby="zone-guide"
           onChange={(e) => setOverride(e.target.value === suggested ? '' : e.target.value)}
@@ -152,15 +203,11 @@ export function CustomPlace({ cities, select, exclude }: Props) {
         </select>
       </label>
       <p id="zone-guide" aria-live="polite">
-        {!nearest
-          ? 'Enter coordinates for a suggested time zone.'
-          : override
-            ? 'Using your chosen time zone.'
-            : `Estimated from ${nearest.name}. Check the time zone, especially near borders.`}
+        {zoneHint()}
       </p>
       <button className="primary" type="submit">
         <MapPin size={18} />
-        Use location
+        {ar ? 'استخدام الموقع' : 'Use location'}
       </button>
     </form>
   )

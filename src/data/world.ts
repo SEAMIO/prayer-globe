@@ -1,4 +1,4 @@
-import { cities, type City } from './cities'
+import { addArabicNames, cities, type City } from './cities'
 
 // These values identify one release of the on-demand atlas. See build_world.py.
 export const worldCount = 238_105
@@ -30,6 +30,9 @@ function resolveZone(requested: string, aliases: string[]) {
 async function fetchWorld(): Promise<City[]> {
   const response = await fetch(atlasUrl)
   if (!response.ok || !response.body) throw new Error('Unable to download the city atlas')
+  // Load extra labels alongside the binary atlas, once. An unavailable
+  // translation file must leave the atlas and starter translations usable.
+  const labels = import('./arabic-world.txt?raw').catch(() => undefined)
   const stream = response.body.pipeThrough(new DecompressionStream('gzip'))
   const bytes = await new Response(stream).arrayBuffer()
   const data = new DataView(bytes)
@@ -71,6 +74,8 @@ async function fetchWorld(): Promise<City[]> {
       result.push({ id, name: names[i], country, region, code, lat, lng, zone })
     }
   }
+  const localized = await labels
+  if (localized) addArabicNames(localized.default)
   return result
 }
 

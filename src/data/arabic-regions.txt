@@ -1,0 +1,123 @@
+AE:Abu Dhabi	أبوظبي
+AG:Saint John Parish	سانت جون
+AU:Queensland	كوينزلاند
+BA:Federation of B&H	اتحاد البوسنة والهرسك
+BM:Hamilton city	هاميلتون
+BR:Bahia	باهيا
+BR:Ceará	سيارا
+BR:Paraíba	بارايبا
+BR:Rio Grande do Sul	ريو غراندي دو سول
+BS:New Providence	نيو بروفيدنس
+BW:City of Francistown	فرانسيستاون
+CA:Newfoundland and Labrador	نيوفاوندلاند ولابرادور
+CA:Quebec	كيبيك
+CA:Québec	كيبيك
+CD:Haut-Katanga	كاتانغا العليا
+CD:Kinshasa	كينشاسا
+CI:Abidjan Autonomous District	أبيدجان
+CN:Anhui	آنهوي
+CN:Beijing	بكين
+CN:Chongqing	تشونغتشينغ
+CN:Fujian	فوجيان
+CN:Gansu	قانسو
+CN:Guangdong	غوانغدونغ
+CN:Guizhou	قويتشو
+CN:Hainan	هاينان
+CN:Hebei	خبي
+CN:Heilongjiang	هيلونغجيانغ
+CN:Henan	خنان
+CN:Hubei	هوبي
+CN:Hunan	هونان
+CN:Inner Mongolia	منغوليا الداخلية
+CN:Jiangsu	جيانغسو
+CN:Jiangxi	جيانغشي
+CN:Jilin	جيلين
+CN:Liaoning	لياونينغ
+CN:Liaoning, Dalian Shi	لياونينغ، داليان
+CN:Ningxia	نينغشيا
+CN:Shandong	شاندونغ
+CN:Shanghai	شانغهاي
+CN:Shanxi	شانشي
+CN:Sichuan	سيتشوان
+CN:Tianjin	تيانجين
+CN:Tibet	التبت
+CN:Yunnan	يونان
+CN:Zhejiang	تشجيانغ
+DK:Capital Region	منطقة العاصمة
+EE:Ida-Virumaa	إيدا فيرو
+FR:Île-de-France	إيل دو فرانس
+GB:England	إنجلترا
+GB:Wales	ويلز
+GF:Guyane	غويانا الفرنسية
+GH:Ashanti	أشانتي
+GH:Western	المنطقة الغربية
+GM:Banjul	بانجول
+GM:Western	المنطقة الغربية
+GN:Conakry	كوناكري
+GP:Guadeloupe	غوادلوب
+GR:Attica	أتيكا
+GW:Bissau	بيساو
+GY:East Berbice-Corentyne	شرق بربيس كورنتين
+HK:Central and Western	المنطقة الوسطى والغربية
+ID:Aceh	آتشيه
+ID:Bali	بالي
+ID:East Nusa Tenggara	نوسا تنغارا الشرقية
+ID:Lampung	لامبونغ
+ID:Riau	رياو
+ID:West Java, Kabupaten Bandung	جاوة الغربية، باندونغ
+IN:Delhi	دلهي
+IN:Odisha	أوديشا
+IR:Razavi Khorasan	خراسان الرضوية
+IT:Lombardy	لومبارديا
+KE:Kiambu County	كيامبو
+KE:Nakuru County	ناكورو
+KP:South Hamgyong	هامغيونغ الجنوبية
+KR:Gwangju	غوانغجو
+KR:Gyeonggi-do	غيونغي
+KR:Gyeonggi-do, Paju-si (37.761, 126.773)	غيونغي، باجو (37.761, 126.773)
+KR:Gyeongsangbuk-do	غيونغسانغ الشمالية
+KR:Gyeongsangnam-do	غيونغسانغ الجنوبية
+LU:Esch-sur-Alzette	إيش سور ألزيت
+MA:Rabat-Salé-Kénitra	الرباط سلا القنيطرة
+MN:Ulaanbaatar	أولان باتور
+MO:Our Lady of Carmo	كارمو
+MQ:Martinique	مارتينيك
+MS:Saint Anthony	سانت أنطوني
+MU:Plaines Wilhems	بلينز ويلهمز
+MW:Northern Region	المنطقة الشمالية
+MW:Southern Region	المنطقة الجنوبية
+MX:Guanajuato	غواناخواتو
+MX:Nuevo León	نويفو ليون
+MX:Nuevo León, Guadalupe	نويفو ليون، غوادالوبي
+MY:Kuala Lumpur	كوالالمبور
+NC:South Province	المقاطعة الجنوبية
+NP:Bagmati Province	باغماتي
+PA:Panamá	بنما
+PF:Îles du Vent	جزر ويندوارد
+PH:Autonomous Region in Muslim Mindanao	مينداناو المسلمة
+PH:Central Luzon	لوزون الوسطى
+PH:National Capital Region	منطقة العاصمة الوطنية
+PH:Soccsksargen	سوكسكسارجن
+PL:Mazovia	مازوفيا
+RE:Reunion	ريونيون
+RS:Central Serbia	وسط صربيا
+RU:Kuzbass	كوزباس
+RU:St. Petersburg	سانت بطرسبرغ
+RU:Tatarstan Republic	تتارستان
+RU:Zabaykalskiy (Transbaikal) Kray	زابايكالسكي
+SN:Thies	تييس
+TJ:Sughd	صغد
+TT:San Fernando	سان فرناندو
+TW:Taiwan	تايوان
+UA:Dnipropetrovsk	دنيبروبتروفسك
+US:District of Columbia	مقاطعة كولومبيا
+VE:Anzoátegui	أنزواتيغي
+VE:Bolívar	بوليفار
+VE:Carabobo	كارابوبو
+VE:Zulia	زوليا
+VN:Dong Nai	دونغ ناي
+VN:Hanoi	هانوي
+VN:Ho Chi Minh City (HCMC)	مدينة هو تشي مينه
+VN:Đồng Nai	دونغ ناي
+XK:Prizren	بريزرن
+YT:Mamoudzou	مامودزو

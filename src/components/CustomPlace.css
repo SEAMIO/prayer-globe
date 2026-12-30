@@ -40,7 +40,7 @@
 .pin-degree {
   position: relative;
 }
-.pin-degree input {
+.custom-place .pin-degree input {
   padding-right: 41px;
   font-variant-numeric: tabular-nums;
 }
@@ -54,4 +54,25 @@
 }
 .pin-degree button:hover {
   background: #f4d49e21;
+}
+
+.custom-place:lang(ar) p {
+  line-height: 1.7;
+}
+.custom-place:lang(ar) .pin-degree button {
+  inset-inline-end: 0;
+  inset-inline-start: auto;
+  width: 45px;
+  font-size: 12px;
+  border-radius: 11px 0 0 11px;
+}
+.custom-place:lang(ar) .pin-degree input {
+  padding: 0 8px 0 48px;
+  text-align: right;
+}
+
+@media (max-width: 340px) {
+  .custom-place:lang(ar) > .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

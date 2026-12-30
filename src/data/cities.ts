@@ -1,3 +1,5 @@
+/// <reference lib="es2021.intl" />
+import starterNames from './arabic-starter.txt?raw'
 import { countries, rows } from './atlas'
 
 export interface City {
@@ -141,12 +143,13 @@ const aliases: Record<string, string[]> = {
 }
 
 const countryAliases: Record<string, string[]> = {
-  AE: ['UAE', 'Emirates', 'الإمارات'],
-  SA: ['KSA', 'السعودية'],
+  AE: ['UAE', 'Emirates', 'الإمارات', 'الإمارات العربية المتحدة'],
+  SA: ['KSA', 'السعودية', 'المملكة العربية السعودية'],
   EG: ['مصر'],
-  GB: ['UK', 'Britain', 'Great Britain'],
-  US: ['USA', 'America', 'United States of America'],
+  GB: ['UK', 'Britain', 'Great Britain', 'بريطانيا', 'إنجلترا'],
+  US: ['USA', 'America', 'United States of America', 'أمريكا', 'الولايات المتحدة الأمريكية'],
   TR: ['Türkiye'],
+  OM: ['سلطنة عمان'],
   PS: ['Palestine', 'فلسطين'],
   KR: ['Korea'],
   NL: ['Netherlands', 'Holland'],
@@ -170,6 +173,66 @@ function normalize(value: string) {
 }
 
 const aliasKeys = new Map(Object.entries(aliases).map(([id, names]) => [id, names.map(normalize)]))
+const arabicNames = new Map<string, string>()
+const repeatedArabicNames = new Set<string>()
+const arabicRegions = new Map<string, string>()
+const arabicCountries = new Map<string, string>([
+  ['HK', 'هونغ كونغ'],
+  ['MO', 'ماكاو'],
+  ['XK', 'كوسوفو'],
+  ['PS', 'فلسطين'],
+])
+const countryLabels =
+  typeof Intl.DisplayNames === 'function'
+    ? new Intl.DisplayNames('ar', { type: 'region', fallback: 'none' })
+    : undefined
+
+// Preserve GeoNames IDs and canonical names so changing language never
+// changes a selection, calculation, itinerary or marker's identity.
+export function addArabicNames(data: string) {
+  const seen = new Set(arabicNames.values())
+  for (const line of data.trim().split('\n')) {
+    const [key, label] = line.split('\t')
+    if (key.includes(':')) {
+      arabicRegions.set(key, label)
+    } else {
+      if (seen.has(label)) repeatedArabicNames.add(label)
+      seen.add(label)
+      arabicNames.set(key, label)
+      const variants = aliasKeys.get(key) ?? []
+      const normalized = normalize(label)
+      if (!variants.includes(normalized)) variants.push(normalized)
+      aliasKeys.set(key, variants)
+    }
+  }
+}
+addArabicNames(starterNames)
+
+export function cityName(city: City, ar: boolean) {
+  if (!ar) return city.name
+  if (!city.code) {
+    if (city.name === 'Map pin') return 'موقع على الخريطة'
+    if (city.name === 'Map pin 2') return 'موقع على الخريطة 2'
+  }
+  return arabicNames.get(city.id) ?? city.name
+}
+
+export function countryName(city: City, ar: boolean) {
+  if (!ar) return city.country
+  if (!city.code)
+    return city.country
+      .replace('°N', '° شمالًا')
+      .replace('°S', '° جنوبًا')
+      .replace('°E', '° شرقًا')
+      .replace('°W', '° غربًا')
+  let label = arabicCountries.get(city.code)
+  if (!label) {
+    label = countryLabels?.of(city.code) ?? city.country
+    arabicCountries.set(city.code, label)
+  }
+  return label
+}
+
 const indices = new WeakMap<City[], ReturnType<typeof createIndex>>()
 
 function createIndex(list: City[]) {
@@ -185,9 +248,16 @@ function createIndex(list: City[]) {
   const regions = new Map<string, string>()
   const nations = new Map<string, string[]>()
   for (const c of suggestions) {
-    if (c.region && !regions.has(c.region)) regions.set(c.region, ' ' + normalize(c.region))
+    if (c.region) {
+      const key = c.code + ':' + c.region
+      if (!regions.has(key))
+        regions.set(key, ' ' + normalize(c.region + ' ' + (arabicRegions.get(key) ?? '')))
+    }
     if (!nations.has(c.code))
-      nations.set(c.code, [c.country, c.code, ...(countryAliases[c.code] ?? [])].map(normalize))
+      nations.set(
+        c.code,
+        [c.country, countryName(c, true), c.code, ...(countryAliases[c.code] ?? [])].map(normalize),
+      )
   }
   return { suggestions, names, nations, regions }
 }
@@ -242,13 +312,24 @@ export function searchCities(query: string, list: City[] = cities): City[] {
     } else {
       const label = ' ' + name + (alternatives ? ' ' + alternatives.join(' ') : '')
       if (!terms.some((term) => label.includes(term))) continue
-      const full = label + suffixes.get(c.code) + (c.region ? regions.get(c.region) : '')
+      const full = label + suffixes.get(c.code) + (c.region ? regions.get(c.code + ':' + c.region) : '')
       if (terms.every((term) => full.includes(term))) ranked[3].push(c)
     }
   }
   return ranked.flat()
 }
 
-export function area(city: City) {
+export function area(city: City, ar = false) {
+  if (ar) {
+    const country = countryName(city, true)
+    if (!city.region || city.name === city.region) return country
+    const region = arabicRegions.get(city.code + ':' + city.region)
+    // A translated place with no local region can use its country alone.
+    // Retain source qualifiers for namesakes and unlocalized towns.
+    const translated = arabicNames.get(city.id)
+    if (!region && translated && !repeatedArabicNames.has(translated)) return country
+    if (region && (region === translated || region === country)) return country
+    return (region ?? city.region) + '، ' + country
+  }
   return city.region && city.name !== city.region ? city.region + ', ' + city.country : city.country
 }

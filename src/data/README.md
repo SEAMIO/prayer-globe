@@ -39,6 +39,34 @@ Where necessary we append a district or county and finally coordinates. There ar
 518 places without a region label. The client reuses the exact initial city objects
 by ID, adding their region on load so that existing selections stay intact.
 
+## Arabic names
+
+The 30 December 2026 Arabic overlay covers all 2,728 starter locations, including
+every cinematic stop, and another 21,284 atlas locations. It covers all 107 places
+in the United Arab Emirates. GeoNames provides most names. We selected current
+Arabic alternate names, removed formatting controls, normalized spelling and added
+editorial transliterations and corrections in `arabic-edits.txt` and
+`arabic-regions.txt`. Transliterations may differ from local usage.
+
+The generated files use a key and a label separated by a tab. `arabic-starter.txt`
+is bundled with the app. `arabic-world.txt` loads alongside the atlas and includes
+2,367 regional labels. A numeric key identifies a GeoNames place. Region keys
+use the country code and original region label. The browser supplies Arabic country
+names through `Intl.DisplayNames`, with a few shortened display names.
+Places without translations keep their source names. The original qualifier also
+remains available for namesakes when a region lacks a translation. Both languages
+search the same names, aliases and locations.
+
+To regenerate the overlays after refreshing the atlas, use the same exports directory
+as below and add the [GeoNames alternate names export](https://download.geonames.org/export/dump/alternateNamesV2.zip).
+Its SHA-256 on 30 December 2026 was
+`c55603d3a75f77e08e6da22f58de1ff40af573f4fcfd9f80fcf544cc38173ad7`.
+
+```sh
+curl -fsSL "$base/alternateNamesV2.zip" -o "$exports_dir/alternateNamesV2.zip"
+python3 -B src/data/build_arabic.py "$exports_dir"
+```
+
 ## Loading and storage
 
 `loadWorld()` fetches the fingerprinted file relative to the app's base URL, using

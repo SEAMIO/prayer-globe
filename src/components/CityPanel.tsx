@@ -13,9 +13,10 @@ import {
   SunHorizon,
   X,
 } from '@phosphor-icons/react'
-import { area, type City } from '../data/cities'
+import { area, cityName, type City } from '../data/cities'
 import { nextPrayer, schedule, type EventTime, type PrayerEvent } from '../lib/prayers'
-import { clock, colors, date, duration } from '../lib/format'
+import { clock, colors, date, duration, prayerName } from '../lib/format'
+import { useLanguage } from '../lib/language'
 import { calculateDistance, calculateTimeDifference } from './globe/utils/distanceCalculator'
 
 export function PrayerIcon({ name }: { name: EventTime['prayer'] }) {
@@ -48,6 +49,7 @@ interface FeedProps {
 }
 
 export function EventList({ events, choose, hover, twelve }: FeedProps) {
+  const { ar } = useLanguage()
   return (
     <ul className="feed">
       {events.map(({ city, prayer, time }) => (
@@ -63,13 +65,17 @@ export function EventList({ events, choose, hover, twelve }: FeedProps) {
             <span className="symbol">
               <PrayerIcon name={prayer} />
             </span>
-            <span className="min-w-0 text-left">
-              <strong className="truncate">{city.name}</strong>
-              <small className="truncate">{area(city)}</small>
+            <span className="min-w-0 text-start">
+              <strong className="truncate">
+                <bdi>{cityName(city, ar)}</bdi>
+              </strong>
+              <small className="truncate">{area(city, ar)}</small>
             </span>
-            <span className="text-right">
-              {prayer}
-              <small>{clock(time, city.zone, twelve)}</small>
+            <span className="text-end">
+              {prayerName(prayer, ar)}
+              <small>
+                <bdi dir="ltr">{clock(time, city.zone, twelve, ar)}</bdi>
+              </small>
             </span>
           </button>
         </li>
@@ -79,11 +85,12 @@ export function EventList({ events, choose, hover, twelve }: FeedProps) {
 }
 
 function Next({ city, now }: { city: City; now: number }) {
+  const { ar } = useLanguage()
   const next = nextPrayer(city, now)
-  if (!next) return <small>No upcoming time</small>
+  if (!next) return <small>{ar ? 'لا يوجد موعد قادم' : 'No upcoming time'}</small>
   return (
     <small style={{ color: colors[next.prayer] }}>
-      {next.prayer} in {duration(Math.ceil((next.time - now) / 60000))}
+      {prayerName(next.prayer, ar)} {ar ? 'بعد' : 'in'} {duration(Math.ceil((next.time - now) / 60000), ar)}
     </small>
   )
 }
@@ -113,6 +120,7 @@ export function Details({
   onSwap,
   onBack,
 }: DetailProps) {
+  const { ar } = useLanguage()
   const [a, b] = selected
   const schedules = selected.map((city) => schedule(city, now))
   const offset = b ? calculateTimeDifference(a, b, now) : 0
@@ -121,30 +129,45 @@ export function Details({
     <section className="details">
       <div className="flex items-center justify-between gap-3">
         {compare && a && (
-          <button className="plain" onClick={onBack} aria-label="Back to first city">
-            <ArrowLeft />
+          <button
+            className="plain"
+            onClick={onBack}
+            aria-label={ar ? 'العودة إلى المدينة الأولى' : 'Back to first city'}
+          >
+            {ar ? <ArrowRight /> : <ArrowLeft />}
           </button>
         )}
-        <h2 className="flex-1">{compare ? 'Compare cities' : 'Prayer times'}</h2>
-        <button className="plain" onClick={onClose} aria-label="Close panel">
+        <h2 className="flex-1">
+          {compare ? (ar ? 'مقارنة المدن' : 'Compare cities') : ar ? 'مواقيت الصلاة' : 'Prayer times'}
+        </h2>
+        <button className="plain" onClick={onClose} aria-label={ar ? 'إغلاق اللوحة' : 'Close panel'}>
           <X />
         </button>
       </div>
       <div className={'pair ' + (b ? 'double' : '')}>
         {selected.map((city, i) => (
-          <button className="city-column" key={city.id} onClick={() => onEdit(i)} title="Change city">
+          <button
+            className="city-column"
+            key={city.id}
+            onClick={() => onEdit(i)}
+            title={ar ? 'تغيير المدينة' : 'Change city'}
+          >
             <span className="flex items-center gap-2">
-              <strong>{city.name}</strong>
+              <strong>
+                <bdi>{cityName(city, ar)}</bdi>
+              </strong>
               <PencilSimple className="shrink-0" size={14} />
             </span>
-            <small title={area(city)}>{area(city)}</small>
-            <span className="local">{clock(now, city.zone, twelve)}</span>
-            <small>{date(now, city.zone)}</small>
+            <small title={area(city, ar)}>{area(city, ar)}</small>
+            <span className="local">
+              <bdi dir="ltr">{clock(now, city.zone, twelve, ar)}</bdi>
+            </span>
+            <small>{date(now, city.zone, ar)}</small>
             <Next city={city} now={now} />
           </button>
         ))}
         {b && (
-          <button className="swap plain" onClick={onSwap} aria-label="Swap cities">
+          <button className="swap plain" onClick={onSwap} aria-label={ar ? 'تبديل المدينتين' : 'Swap cities'}>
             <ArrowsLeftRight />
           </button>
         )}
@@ -153,38 +176,55 @@ export function Details({
         <>
           <button className="primary" onClick={() => onEdit(selected.length)}>
             <MapPin size={18} />
-            Select {a ? 'second' : 'first'} city
+            {ar
+              ? a
+                ? 'اختر المدينة الثانية'
+                : 'اختر المدينة الأولى'
+              : a
+                ? 'Select second city'
+                : 'Select first city'}
             <CaretDown />
           </button>
-          <p className="caption">Or choose a city on the globe.</p>
+          <p className="caption">
+            {ar ? 'أو اختر مدينة على الكرة الأرضية.' : 'Or choose a city on the globe.'}
+          </p>
         </>
       )}
       {b && (
         <div className="metrics">
           <span>
             <Path size={18} />
-            {Math.round(distance * (miles ? 0.621371 : 1)).toLocaleString('en-US')} {miles ? 'mi' : 'km'}
+            {Math.round(distance * (miles ? 0.621371 : 1)).toLocaleString('en-US')}{' '}
+            {miles ? (ar ? 'ميل' : 'mi') : ar ? 'كم' : 'km'}
           </span>
           <span>
             <Clock size={17} />
-            {b && (
-              <span className="sr-only">
-                {b.name} relative to {a.name}
-              </span>
-            )}
-            {offset ? duration(Math.abs(offset)) + (offset > 0 ? ' ahead' : ' behind') : 'Same time'}
+            <span className="sr-only">
+              <bdi>{cityName(b, ar)}</bdi> {ar ? 'مقارنةً مع' : 'relative to'} <bdi>{cityName(a, ar)}</bdi>
+            </span>
+            {ar
+              ? offset
+                ? (offset > 0 ? 'متقدّمة ' : 'متأخّرة ') + duration(Math.abs(offset), true)
+                : 'التوقيت نفسه'
+              : offset
+                ? duration(Math.abs(offset)) + (offset > 0 ? ' ahead' : ' behind')
+                : 'Same time'}
           </span>
         </div>
       )}
       {a && (
         <>
           <table>
-            <caption className="sr-only">Prayer schedules in local time</caption>
+            <caption className="sr-only">
+              {ar ? 'مواقيت الصلاة بالتوقيت المحلي' : 'Prayer schedules in local time'}
+            </caption>
             <thead>
               <tr>
-                <th>Local time</th>
+                <th>{ar ? 'التوقيت المحلي' : 'Local time'}</th>
                 {selected.map((city) => (
-                  <th key={city.id}>{city.name}</th>
+                  <th key={city.id}>
+                    <bdi>{cityName(city, ar)}</bdi>
+                  </th>
                 ))}
               </tr>
             </thead>
@@ -195,15 +235,16 @@ export function Details({
                     <span style={{ color: colors[prayer] }}>
                       <PrayerIcon name={prayer} />
                     </span>
-                    {prayer}
+                    {prayerName(prayer, ar)}
                   </th>
                   {selected.map((city, j) => {
                     const { time } = schedules[j][i]
-                    const otherDay = Number.isFinite(time) && date(now, city.zone) !== date(time, city.zone)
+                    const otherDay =
+                      Number.isFinite(time) && date(now, city.zone, ar) !== date(time, city.zone, ar)
                     return (
                       <td key={city.id} className={time < now ? 'passed' : ''}>
-                        {clock(time, city.zone, twelve)}
-                        {otherDay && <sup>{time > now ? '+1' : '−1'}</sup>}
+                        <bdi dir="ltr">{clock(time, city.zone, twelve, ar)}</bdi>
+                        {otherDay && <sup dir="ltr">{time > now ? '+1' : '−1'}</sup>}
                       </td>
                     )
                   })}
@@ -211,12 +252,14 @@ export function Details({
               ))}
             </tbody>
           </table>
-          <p className="caption">Muslim World League · Standard Asr</p>
+          <p className="caption">
+            {ar ? 'رابطة العالم الإسلامي · العصر حسب الجمهور' : 'Muslim World League · Standard Asr'}
+          </p>
           {!compare && (
             <button className="primary" onClick={onCompare}>
               <ArrowsLeftRight size={19} />
-              Compare with another city
-              <ArrowRight />
+              {ar ? 'قارن بمدينة أخرى' : 'Compare with another city'}
+              {ar ? <ArrowLeft /> : <ArrowRight />}
             </button>
           )}
         </>

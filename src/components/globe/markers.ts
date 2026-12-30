@@ -1,4 +1,4 @@
-import { cities, type City } from '../../data/cities'
+import { cities, cityName, type City } from '../../data/cities'
 import { prayers, type Prayer, type PrayerEvent } from '../../lib/prayers'
 import { colors } from '../../lib/format'
 import { projection, vector } from './utils/globePositionUtils'
@@ -139,6 +139,7 @@ export function markers(
   height: number,
   zoom: number,
   world: City[],
+  ar: boolean,
 ) {
   const visible: Mark[] = []
   const hits: Hit[] = []
@@ -201,12 +202,18 @@ export function markers(
     const strong = pinned || (!!prayer && highlighted < (mobile ? 1 : 3) && beacons.includes(p) && z > 0.36)
     if (!pinned && (z < 0.35 || labels.length >= (mobile ? 6 : 12) || (prayer && !strong))) continue
     if (labels.some((l) => l.city === city)) continue
-    const fontSize = mobile ? 11 : strong ? 13 : 12
-    ctx.font = (strong ? '600 ' : '500 ') + fontSize + 'px "Geist Variable", sans-serif'
-    let name = city.name
-    if (name.length > 23) name = name.slice(0, 21).trimEnd() + '…'
-    const w = Math.ceil(ctx.measureText(name).width) + (strong ? 22 : 4)
-    const h = strong ? 28 : 18
+    let name = cityName(city, ar)
+    // The atlas may fall back to a city's local name. Shape and measure
+    // each label in its own script without mirroring the map coordinates.
+    const arabic = /\p{Script=Arabic}/u.test(name)
+    ctx.direction = arabic ? 'rtl' : 'ltr'
+    const fontSize = (mobile ? 11 : strong ? 13 : 12) + (arabic ? 2 : 0)
+    const face = arabic ? '"Noto Sans Arabic Variable"' : '"Geist Variable"'
+    ctx.font = (strong ? '600 ' : '500 ') + fontSize + 'px ' + face + ', sans-serif'
+    if (name.length > 23) name = Array.from(name).slice(0, 21).join('').trimEnd() + '…'
+    const metrics = ctx.measureText(name)
+    const w = Math.ceil(metrics.width) + (strong ? 22 : 4)
+    const h = (strong ? 28 : 18) + (arabic ? 4 : 0)
     const left = Math.max(3, Math.min(width - w - 3, x - w / 2))
     let top = y - h - (strong ? 15 : 4)
     const gap = mobile ? 8 : 18
@@ -242,8 +249,11 @@ export function markers(
     ctx.shadowBlur = strong ? 0 : 4
     ctx.lineWidth = 2.5
     ctx.strokeStyle = '#071120ad'
-    if (!strong) ctx.strokeText(name, left + w / 2, label.y + h / 2)
-    ctx.fillText(name, left + w / 2, label.y + h / 2)
+    // Center Arabic ink, including dots below the baseline, in the badge.
+    const offset = arabic ? (metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2 : 0
+    const center = label.y + h / 2 + offset
+    if (!strong) ctx.strokeText(name, left + w / 2, center)
+    ctx.fillText(name, left + w / 2, center)
     ctx.shadowBlur = 0
     ctx.lineWidth = 1
   }

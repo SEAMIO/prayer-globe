@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { ArrowsIn, ArrowsOut, Crosshair, Minus, Plus, Sphere } from '@phosphor-icons/react'
-import { area, type City } from '../../data/cities'
+import { area, cityName, type City } from '../../data/cities'
 import { solarFronts, rowForLatitude } from '../../lib/solarCurves'
 import { type Prayer, type PrayerEvent } from '../../lib/prayers'
 import { clock } from '../../lib/format'
+import { useLanguage } from '../../lib/language'
 import { cityLights, shot, type Tour } from './cinema'
 import { earth } from './earth'
 import { arc, clamp, coords, projection, wrap, day, sunAt } from './utils/globePositionUtils'
@@ -49,14 +50,19 @@ function targetFor(props: Props) {
   return overview(props)
 }
 
-function hitTest(labels: Hit[], hits: Hit[], x: number, y: number, touch: boolean) {
+function hitTest(labels: Hit[], hits: Hit[], selected: City[], x: number, y: number, touch: boolean) {
   const label = labels.find((l) => x >= l.x && y >= l.y && x <= l.x + l.w && y <= l.y + l.h)
   if (label) return label.city
   let best = touch ? 28 : 12
   let result: City | undefined
+  // Selected markers are drawn above nearby towns. Prioritize their
+  // visible disc even when the browser rounds a pointer to a whole pixel.
+  let onSelection = false
   for (const mark of hits) {
     const distance = Math.hypot(mark.x + mark.w / 2 - x, mark.y + mark.h / 2 - y)
-    if (distance < best) {
+    const pinned = distance <= 6 && selected.includes(mark.city)
+    if (pinned !== onSelection ? pinned : distance < best) {
+      onSelection = pinned
       best = distance
       result = mark.city
     }
@@ -64,11 +70,23 @@ function hitTest(labels: Hit[], hits: Hit[], x: number, y: number, touch: boolea
   return result
 }
 
+function rotationHint(motion: boolean, spinning: boolean, ar: boolean) {
+  if (!motion) return ar ? 'فعّل الحركة من الإعدادات' : 'Enable motion in Settings'
+  if (spinning) return ar ? 'إيقاف الدوران' : 'Pause rotation'
+  return ar ? 'بدء الدوران' : 'Start rotation'
+}
+
 export default function GlobeViewer(props: Props) {
+  const { ar } = useLanguage()
+  const zoomIn = ar ? 'تكبير' : 'Zoom in'
+  const zoomOut = ar ? 'تصغير' : 'Zoom out'
+  const recenter = ar ? 'إعادة التوسيط' : 'Recenter'
+  const focusMode = ar ? 'وضع التركيز' : 'Focus mode'
+  const leaveFocus = ar ? 'الخروج من وضع التركيز' : 'Exit focus mode'
   const host = useRef<HTMLDivElement>(null)
   const overlay = useRef<HTMLCanvasElement>(null)
   const follow = useRef(false)
-  const state = useRef(props)
+  const state = useRef({ ...props, ar })
   const tick = useRef(0)
   const [initial] = useState(() => overview(props))
   const target = useRef(initial)
@@ -91,7 +109,7 @@ export default function GlobeViewer(props: Props) {
   }
   useEffect(() => {
     if (state.current.now !== props.now || state.current.rate !== props.rate) tick.current = performance.now()
-    state.current = props
+    state.current = { ...props, ar }
   })
   useEffect(() => {
     spin.current = spinning
@@ -165,6 +183,7 @@ export default function GlobeViewer(props: Props) {
       return hitTest(
         marks.labels,
         marks.hits,
+        state.current.selected,
         e.clientX - rect.left,
         e.clientY - rect.top,
         e.pointerType !== 'mouse',
@@ -205,7 +224,7 @@ export default function GlobeViewer(props: Props) {
             const bounds = layer.getBoundingClientRect()
             setTooltip({
               city: hovered,
-              x: clamp(e.clientX - bounds.left, 90, w - 90),
+              x: clamp(e.clientX - bounds.left, 102, w - 102),
               y: clamp(e.clientY - bounds.top + 22, 4, h - 76),
             })
           } else clear()
@@ -295,6 +314,15 @@ export default function GlobeViewer(props: Props) {
     )
     let id: number,
       last = 0
+    // Browsers suspend animation callbacks in background tabs. Exclude
+    // that interval so returning to the tour never skips a city.
+    document.addEventListener(
+      'visibilitychange',
+      () => {
+        last = performance.now()
+      },
+      { signal },
+    )
     let seconds = 0
     let clip: Tour | null = null
     let age = 0,
@@ -303,12 +331,23 @@ export default function GlobeViewer(props: Props) {
     let lastCalls: PrayerEvent[] | undefined
     let lastClock = -1,
       lastView = ''
+    // Keep label measurements and hit boxes in sync when a font arrives
+    // after a still frame. Redraw without restarting the camera.
+    document.fonts.addEventListener(
+      'loadingdone',
+      () => {
+        lastClock = -1
+      },
+      { signal },
+    )
     let pair: City[] | undefined
     let route: ReturnType<typeof arc> = []
     function frame(stamp: number) {
       id = requestAnimationFrame(frame)
       const s = state.current
-      const dt = Math.min(100, stamp - last)
+      // Limit jumps during interactive rotation, but a cinematic flight
+      // follows elapsed time even when rendering below ten frames a second.
+      const dt = s.tour ? stamp - last : Math.min(100, stamp - last)
       if (!w || !h || dt < 15 || !scene || document.hidden) return
       if (s.tour) {
         // The film owns its own time, pose and light. Leave the interactive
@@ -378,6 +417,7 @@ export default function GlobeViewer(props: Props) {
           h,
           dpr,
           s.atmosphere,
+          s.ar,
           s.filter,
           hovered?.id,
           s.hover?.id,
@@ -432,7 +472,19 @@ export default function GlobeViewer(props: Props) {
         ctx.stroke()
       }
       ctx.restore()
-      marks = markers(ctx, project, s.selected, s.calls, hovered ?? s.hover, t, w, h, view.zoom, s.atlas)
+      marks = markers(
+        ctx,
+        project,
+        s.selected,
+        s.calls,
+        hovered ?? s.hover,
+        t,
+        w,
+        h,
+        view.zoom,
+        s.atlas,
+        s.ar,
+      )
     }
     id = requestAnimationFrame(frame)
     return () => {
@@ -448,33 +500,44 @@ export default function GlobeViewer(props: Props) {
           ref={overlay}
           tabIndex={touring ? -1 : 0}
           aria-hidden={touring}
-          aria-label="Prayer globe. Use arrow keys to rotate, plus or minus to zoom, or search for a city."
+          aria-label={
+            ar
+              ? 'عالم الأذان. استخدم الأسهم لتدوير الكرة الأرضية، ومفتاحي الجمع والطرح للتكبير والتصغير، أو ابحث عن مدينة.'
+              : 'Prayer globe. Use arrow keys to rotate, plus or minus to zoom, or search for a city.'
+          }
         />
-        {status === 'loading' && <div className="loading">Mapping the world…</div>}
+        {status === 'loading' && (
+          <div className="loading">{ar ? 'جارٍ تحميل الخريطة…' : 'Mapping the world…'}</div>
+        )}
         {status === 'failed' && (
-          <p className="loading">Earth imagery unavailable. Search for a city to see prayer times.</p>
+          <p className="loading">
+            {ar
+              ? 'تعذّر تحميل صور الأرض. ابحث عن مدينة لعرض مواقيت الصلاة.'
+              : 'Earth imagery unavailable. Search for a city to see prayer times.'}
+          </p>
         )}
         {tooltip && (
-          <div className="tooltip" style={{ left: tooltip.x, top: tooltip.y }}>
-            <b>{tooltip.city.name}</b> · {clock(props.now, tooltip.city.zone, props.twelve)}
+          <div className="tooltip" style={{ left: tooltip.x, top: tooltip.y, width: 'max-content' }}>
+            <b dir="auto">{cityName(tooltip.city, ar)}</b> ·{' '}
+            <bdi dir="ltr">{clock(props.now, tooltip.city.zone, props.twelve, ar)}</bdi>
             <br />
-            {area(tooltip.city)}
+            <bdi>{area(tooltip.city, ar)}</bdi>
           </div>
         )}
       </div>
       {!touring && (
         <div className="map-tools">
           <div className="cluster">
-            <button aria-label="Zoom in" title="Zoom in" onClick={() => zoom(1.3)}>
+            <button aria-label={zoomIn} title={zoomIn} onClick={() => zoom(1.3)}>
               <Plus />
             </button>
-            <button aria-label="Zoom out" title="Zoom out" onClick={() => zoom(1 / 1.3)}>
+            <button aria-label={zoomOut} title={zoomOut} onClick={() => zoom(1 / 1.3)}>
               <Minus />
             </button>
           </div>
           <button
-            aria-label="Recenter"
-            title="Recenter"
+            aria-label={recenter}
+            title={recenter}
             onClick={() => {
               clearPointer.current()
               setSpinInFocus(false)
@@ -486,11 +549,9 @@ export default function GlobeViewer(props: Props) {
             <Crosshair />
           </button>
           <button
-            aria-label="Auto-rotate"
+            aria-label={ar ? 'الدوران التلقائي' : 'Auto-rotate'}
             disabled={!props.motion}
-            title={
-              !props.motion ? 'Enable motion in Settings' : spinning ? 'Pause rotation' : 'Start rotation'
-            }
+            title={rotationHint(props.motion, spinning, ar)}
             aria-pressed={spinning}
             onClick={() => {
               clearPointer.current()
@@ -503,8 +564,8 @@ export default function GlobeViewer(props: Props) {
             <Sphere />
           </button>
           <button
-            aria-label={props.immersive ? 'Exit focus mode' : 'Focus mode'}
-            title="Toggle focus mode"
+            aria-label={props.immersive ? leaveFocus : focusMode}
+            title={ar ? (props.immersive ? leaveFocus : focusMode) : 'Toggle focus mode'}
             onClick={props.onExpand}
           >
             {props.immersive ? <ArrowsIn /> : <ArrowsOut />}

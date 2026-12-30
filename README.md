@@ -1,4 +1,12 @@
-# Prayer Globe
+# عالم الأذان · Prayer Globe
+
+<div dir="rtl" lang="ar">
+
+تابع مواقيت الصلوات الخمس حول العالم. اختر صلاة لتتبّع موجتها، أو ابحث عن مدينتين لمقارنة المواقيت والمسافة وفارق التوقيت. في الجولة السينمائية، تظهر كل مدينة مع دخول وقت الصلاة فيها.
+
+تفتح الواجهة بالعربية تلقائيًا. اضغط على زر **EN** للتبديل إلى الإنجليزية، أو على **عربي** للعودة. يُحفظ اختيارك على جهازك.
+
+</div>
 
 Follow the call to prayer as it moves around Earth. Five moving waves of light show where Fajr, Dhuhr, Asr, Maghrib and Isha begin. Their leading edges follow the clock. Ripples roll west and glints travel along each wave, lighting up nearby places in sequence.
 
@@ -7,6 +15,10 @@ Follow the call to prayer as it moves around Earth. Five moving waves of light s
 ![Prayer Globe showing the five prayer paths across Africa, Europe and Asia](public/preview.jpg)
 
 ## Explore the globe
+
+Arabic is the default. Select **EN** in the header for English or **عربي** to return to Arabic. The app remembers your language on this device. The globe keeps its geographic orientation, and the UTC ruler runs left to right in both languages. Arabic text uses the bundled Noto Sans Arabic variable font.
+
+Search accepts both Arabic and English names. All 2,728 starter locations and the cinematic routes have Arabic labels. Additional locations use Arabic where available and retain their source names elsewhere. Coordinate entry accepts both 25.2048 and ٢٥٫٢٠٤٨.
 
 - The globe turns east at 0.9° per second at the default zoom. Prayer waves move west. The sphere button pauses or resumes rotation. Selecting a city or prayer puts the camera on that location or path. Dragging pauses free rotation for five seconds.
 - Drag to rotate. Scroll or pinch to zoom. Select a prayer in the legend to follow its path. Select it again to see all five.
